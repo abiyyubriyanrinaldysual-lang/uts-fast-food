@@ -740,14 +740,44 @@ footer {
 
 @media (max-width: 600px) {
     header { padding: 12px 20px; }
-    nav { display: none; }
-    .nav-toggle { display: block; }
+    .Brand img { width: 42px; height: 42px; }
+    .brand-text h1 { font-size: 1.2rem; }
+    nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--red-dk);
+        flex-direction: column;
+        padding: 12px 20px 16px;
+        gap: 6px;
+        box-shadow: 0 6px 16px rgba(0,0,0,.2);
+    }
+    nav.open { display: flex; }
+    nav a {
+        padding: 10px 14px;
+        border-radius: 10px;
+    }
+    .nav-toggle { display: block; padding: 4px 8px; }
     #daftar-menu { grid-template-columns: 1fr; }
     .tentang-grid { grid-template-columns: 1fr; }
-    .stats-strip { flex-wrap: wrap; gap: 12px; }
-    .stat { border-right: none; border-bottom: 1px solid rgba(255,255,255,.2); padding: 10px 20px; width: 45%; }
+    .pesan-wrapper { padding: 24px 20px; gap: 24px; }
+    .stats-strip {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        padding: 16px 20px;
+    }
+    .stat {
+        border-right: none;
+        border-bottom: 1px solid rgba(255,255,255,.2);
+        padding: 10px 8px;
+    }
+    .stat:nth-last-child(-n+2) { border-bottom: none; }
     main { padding: 0 20px 32px; }
-    #chat-window { width: calc(100vw - 32px); right: 0; }
+    #chat-widget { right: 16px; bottom: 20px; }
+    #chat-window { width: calc(100vw - 32px); height: min(70vh, 460px); }
     .footer-content { flex-direction: column; text-align: center; }
 }
 

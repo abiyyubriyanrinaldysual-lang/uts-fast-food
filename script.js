@@ -264,6 +264,39 @@ async function sendMessage() {
 }
 
 /* =============================================
+   MOBILE NAVBAR TOGGLE
+============================================= */
+const navToggle = document.getElementById("navToggle");
+const mainNav   = document.getElementById("mainNav");
+
+if (navToggle && mainNav) {
+    navToggle.addEventListener("click", () => {
+        const isOpen = mainNav.classList.toggle("open");
+        navToggle.setAttribute("aria-expanded", String(isOpen));
+        navToggle.innerHTML = isOpen ? "&times;" : "&#9776;";
+    });
+
+    // Tutup menu mobile saat salah satu link diklik
+    mainNav.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+            mainNav.classList.remove("open");
+            navToggle.setAttribute("aria-expanded", "false");
+            navToggle.innerHTML = "&#9776;";
+        });
+    });
+
+    // Tutup menu mobile saat klik di luar header
+    document.addEventListener("click", (e) => {
+        const header = document.getElementById("top");
+        if (header && !header.contains(e.target) && mainNav.classList.contains("open")) {
+            mainNav.classList.remove("open");
+            navToggle.setAttribute("aria-expanded", "false");
+            navToggle.innerHTML = "&#9776;";
+        }
+    });
+}
+
+/* =============================================
    WHATSAPP POPUP TOGGLE
 ============================================= */
 function toggleWAPopup() {
