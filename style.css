@@ -309,21 +309,6 @@ main {
     font-size: .95rem;
 }
 
-.kartu button.btn-kartu {
-    margin-top: 10px;
-    background: var(--orange);
-    color: white;
-    border: none;
-    padding: 7px 18px;
-    border-radius: 20px;
-    font-size: .82rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background var(--transition);
-}
-
-.kartu button.btn-kartu:hover { background: #d96e00; }
-
 /* =============================================
    PESAN / ORDER FORM
 ============================================= */
@@ -546,6 +531,7 @@ footer {
     display: flex;
     align-items: center;
     justify-content: center;
+    position: relative;
 }
 
 #chat-toggle:hover {
@@ -565,9 +551,7 @@ footer {
     transition: opacity var(--transition), transform var(--transition);
 }
 
-#chat-window.hidden {
-    display: none;
-}
+#chat-window.hidden { display: none; }
 
 #chat-header {
     background: var(--red);
@@ -596,7 +580,7 @@ footer {
 }
 
 .chat-header-info strong { display: block; font-size: .95rem; }
-.chat-header-info small { font-size: .72rem; opacity: .85; display: block; }
+.chat-header-info small  { font-size: .72rem; opacity: .85; display: block; }
 
 #chat-close {
     background: none;
@@ -729,7 +713,7 @@ footer {
    RESPONSIVE
 ============================================= */
 @media (max-width: 900px) {
-    #daftar-menu { grid-template-columns: repeat(2, 1fr); }
+    #daftar-menu  { grid-template-columns: repeat(2, 1fr); }
     .tentang-grid { grid-template-columns: repeat(2, 1fr); }
     .pesan-wrapper { grid-template-columns: 1fr; }
     #hero { flex-direction: column; text-align: center; padding: 48px 24px; }
@@ -740,44 +724,39 @@ footer {
 
 @media (max-width: 600px) {
     header { padding: 12px 20px; }
-    .Brand img { width: 42px; height: 42px; }
-    .brand-text h1 { font-size: 1.2rem; }
-    nav {
-        display: none;
+    nav { display: none; }
+    .nav-toggle { display: block; }
+
+    /* Nav drawer – muncul di bawah header saat open */
+    nav.open {
+        display: flex;
+        flex-direction: column;
         position: absolute;
         top: 100%;
         left: 0;
-        right: 0;
+        width: 100%;
         background: var(--red-dk);
-        flex-direction: column;
-        padding: 12px 20px 16px;
-        gap: 6px;
-        box-shadow: 0 6px 16px rgba(0,0,0,.2);
+        padding: 8px 0 16px;
+        gap: 0;
+        box-shadow: 0 4px 12px rgba(0,0,0,.2);
+        z-index: 99;
     }
-    nav.open { display: flex; }
-    nav a {
-        padding: 10px 14px;
-        border-radius: 10px;
+
+    nav.open a {
+        padding: 12px 24px;
+        border-radius: 0;
+        font-size: 1rem;
+        border-bottom: 1px solid rgba(255,255,255,.1);
     }
-    .nav-toggle { display: block; padding: 4px 8px; }
-    #daftar-menu { grid-template-columns: 1fr; }
+
+    nav.open a:last-child { border-bottom: none; }
+
+    #daftar-menu  { grid-template-columns: 1fr; }
     .tentang-grid { grid-template-columns: 1fr; }
-    .pesan-wrapper { padding: 24px 20px; gap: 24px; }
-    .stats-strip {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-        padding: 16px 20px;
-    }
-    .stat {
-        border-right: none;
-        border-bottom: 1px solid rgba(255,255,255,.2);
-        padding: 10px 8px;
-    }
-    .stat:nth-last-child(-n+2) { border-bottom: none; }
+    .stats-strip  { flex-wrap: wrap; gap: 12px; }
+    .stat { border-right: none; border-bottom: 1px solid rgba(255,255,255,.2); padding: 10px 20px; width: 45%; }
     main { padding: 0 20px 32px; }
-    #chat-widget { right: 16px; bottom: 20px; }
-    #chat-window { width: calc(100vw - 32px); height: min(70vh, 460px); }
+    #chat-window  { width: calc(100vw - 32px); right: 0; }
     .footer-content { flex-direction: column; text-align: center; }
 }
 
@@ -786,7 +765,7 @@ footer {
 ============================================= */
 #wa-widget {
     position: fixed;
-    bottom: 100px;   /* sits above the chatbot button */
+    bottom: 100px;
     right: 28px;
     z-index: 998;
     display: flex;
@@ -807,6 +786,7 @@ footer {
     justify-content: center;
     box-shadow: 0 4px 16px rgba(37,211,102,.5);
     transition: transform var(--transition), box-shadow var(--transition);
+    position: relative;
 }
 
 #wa-btn:hover {
@@ -814,7 +794,6 @@ footer {
     box-shadow: 0 6px 24px rgba(37,211,102,.65);
 }
 
-/* Popup card */
 .wa-popup {
     background: white;
     border-radius: 16px;
@@ -893,4 +872,171 @@ footer {
 @media (max-width: 600px) {
     #wa-widget { right: 16px; bottom: 96px; }
     .wa-popup  { width: 230px; }
+}
+
+/* =============================================
+   CART – QTY CONTROLS ON CARDS
+============================================= */
+.qty-control {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.qty-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--orange);
+    background: white;
+    color: var(--orange);
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background var(--transition), color var(--transition);
+}
+
+.qty-btn.add {
+    background: var(--orange);
+    color: white;
+}
+
+.qty-btn:hover {
+    background: var(--orange);
+    color: white;
+}
+
+.qty-btn.sm {
+    width: 26px;
+    height: 26px;
+    font-size: 1rem;
+}
+
+.qty-num {
+    font-size: 1.1rem;
+    font-weight: 700;
+    min-width: 24px;
+    text-align: center;
+    color: var(--dark);
+}
+
+.kartu.in-cart {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(247,127,0,.2);
+}
+
+/* =============================================
+   CART PANEL (above the checkout form)
+============================================= */
+#cart-panel {
+    background: white;
+    border: 2px solid #f0e0c0;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.cart-header {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--dark);
+}
+
+.cart-badge {
+    background: var(--red);
+    color: white;
+    border-radius: 20px;
+    padding: 1px 9px;
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+.cart-items {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.cart-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: .88rem;
+}
+
+.cart-item-name {
+    flex: 1;
+    font-weight: 600;
+    color: var(--dark);
+}
+
+.cart-item-qty {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.cart-item-price {
+    font-weight: 700;
+    color: var(--red);
+    min-width: 90px;
+    text-align: right;
+}
+
+.cart-diskon {
+    background: #fff3e0;
+    color: #e65100;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: .82rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.cart-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1.5px dashed #eee;
+    padding-top: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.cart-footer strong {
+    color: var(--red);
+    font-size: 1.1rem;
+}
+
+.cart-empty {
+    text-align: center;
+    color: #aaa;
+    font-size: .9rem;
+    padding: 12px 0 4px;
+}
+
+.cart-nav-badge {
+    background: var(--orange);
+    color: white;
+    border-radius: 50%;
+    font-size: .65rem;
+    font-weight: 800;
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 5px;
+    vertical-align: middle;
 }
