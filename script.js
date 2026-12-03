@@ -1,4 +1,36 @@
 /* =============================================
+   MOBILE NAV TOGGLE
+============================================= */
+const navToggle = document.getElementById("navToggle");
+const mainNav   = document.getElementById("main-nav");
+
+if (navToggle && mainNav) {
+    navToggle.addEventListener("click", () => {
+        const isOpen = mainNav.classList.toggle("open");
+        navToggle.setAttribute("aria-expanded", isOpen);
+        navToggle.innerHTML = isOpen ? "&#10005;" : "&#9776;"; // ✕ / ☰
+    });
+
+    // Close nav when any link is tapped
+    mainNav.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", () => {
+            mainNav.classList.remove("open");
+            navToggle.setAttribute("aria-expanded", false);
+            navToggle.innerHTML = "&#9776;";
+        });
+    });
+
+    // Close nav when tapping outside header
+    document.addEventListener("click", (e) => {
+        if (!e.target.closest("header")) {
+            mainNav.classList.remove("open");
+            navToggle.setAttribute("aria-expanded", false);
+            navToggle.innerHTML = "&#9776;";
+        }
+    });
+}
+
+/* =============================================
    DATA MENU
 ============================================= */
 const buka = true;
@@ -11,40 +43,164 @@ const menu = [
 ];
 
 /* =============================================
+   CART STATE
+   cart = { [index]: qty }
+============================================= */
+const cart = {};
+
+function cartTotal() {
+    return Object.entries(cart).reduce((sum, [i, qty]) => sum + menu[i].harga * qty, 0);
+}
+
+function cartTotalItems() {
+    return Object.values(cart).reduce((sum, qty) => sum + qty, 0);
+}
+
+/* =============================================
    RENDER MENU CARDS
 ============================================= */
 const daftar = document.getElementById("daftar-menu");
-const pilih  = document.getElementById("item");
 const hasil  = document.getElementById("hasil");
 
-menu.forEach((m, i) => {
-    // Grid card
-    daftar.innerHTML += `
-        <div class="kartu" onclick="quickSelect(${i})">
-            <img src="${m.img}" alt="${m.nama}" onerror="this.src='https://via.placeholder.com/300x160?text=${encodeURIComponent(m.nama)}'">
-            <h3>${m.nama}</h3>
-            <p class="harga">Rp ${m.harga.toLocaleString("id-ID")}</p>
-            <button class="btn-kartu" onclick="event.stopPropagation(); quickSelect(${i})">+ Pesan</button>
-        </div>`;
+// Remove the old <select> + <input jumlah> from the form – they're no longer needed
+const oldSelectWrap = document.getElementById("item");
+const oldJumlahWrap = document.getElementById("jumlah");
+if (oldSelectWrap) oldSelectWrap.closest("label") && oldSelectWrap.previousElementSibling?.remove();
+if (oldSelectWrap) oldSelectWrap.remove();
+if (oldJumlahWrap) oldJumlahWrap.closest("label") && oldJumlahWrap.previousElementSibling?.remove();
+if (oldJumlahWrap) oldJumlahWrap.remove();
 
-    // Dropdown option
-    pilih.innerHTML += `<option value="${i}">${m.nama} – Rp ${m.harga.toLocaleString("id-ID")}</option>`;
+menu.forEach((m, i) => {
+    const card = document.createElement("div");
+    card.className = "kartu";
+    card.id = `kartu-${i}`;
+    card.innerHTML = `
+        <img src="${m.img}" alt="${m.nama}"
+             onerror="this.src='https://via.placeholder.com/300x160?text=${encodeURIComponent(m.nama)}'">
+        <h3>${m.nama}</h3>
+        <p class="harga">Rp ${m.harga.toLocaleString("id-ID")}</p>
+        <div class="qty-control" id="qty-ctrl-${i}">
+            <button class="qty-btn" onclick="changeQty(${i}, -1)">−</button>
+            <span class="qty-num" id="qty-num-${i}">0</span>
+            <button class="qty-btn add" onclick="changeQty(${i}, 1)">+</button>
+        </div>`;
+    daftar.appendChild(card);
 });
 
-/** Scroll to form and pre-select a menu item */
-function quickSelect(index) {
-    pilih.value = index;
-    document.getElementById("pesan").scrollIntoView({ behavior: "smooth" });
+/** Add or remove qty for a menu item, then refresh UI */
+function changeQty(index, delta) {
+    const current = cart[index] || 0;
+    const next    = current + delta;
+
+    if (next <= 0) {
+        delete cart[index];
+    } else if (next > 50) {
+        return; // cap at 50
+    } else {
+        cart[index] = next;
+    }
+
+    // Update qty display on card
+    document.getElementById(`qty-num-${index}`).textContent = cart[index] || 0;
+
+    // Highlight card when item is in cart
+    const kartu = document.getElementById(`kartu-${index}`);
+    if (cart[index]) {
+        kartu.classList.add("in-cart");
+    } else {
+        kartu.classList.remove("in-cart");
+    }
+
+    renderCart();
 }
+
+/* =============================================
+   CART PANEL (injected once into #pesan)
+============================================= */
+function renderCart() {
+    let panel = document.getElementById("cart-panel");
+
+    // Build HTML for cart items
+    const items = Object.entries(cart);
+
+    if (items.length === 0) {
+        if (panel) panel.innerHTML = emptyCartHTML();
+        updateCartBadge(0);
+        return;
+    }
+
+    const totalQty   = cartTotalItems();
+    const totalHarga = cartTotal();
+    const diskonPct  = totalQty >= 10 ? 20 : totalQty >= 5 ? 10 : 0;
+    const finalHarga = totalHarga * (1 - diskonPct / 100);
+
+    const rows = items.map(([i, qty]) => `
+        <div class="cart-row">
+            <span class="cart-item-name">${menu[i].nama}</span>
+            <div class="cart-item-qty">
+                <button class="qty-btn sm" onclick="changeQty(${i}, -1)">−</button>
+                <span>${qty}</span>
+                <button class="qty-btn sm add" onclick="changeQty(${i}, 1)">+</button>
+            </div>
+            <span class="cart-item-price">Rp ${(menu[i].harga * qty).toLocaleString("id-ID")}</span>
+        </div>`).join("");
+
+    const diskonBadge = diskonPct > 0
+        ? `<div class="cart-diskon">🎉 Diskon ${diskonPct}% diterapkan!</div>`
+        : "";
+
+    if (!panel) {
+        panel = document.createElement("div");
+        panel.id = "cart-panel";
+        // Insert before the form
+        const form = document.getElementById("form-pesan");
+        form.parentNode.insertBefore(panel, form);
+    }
+
+    panel.innerHTML = `
+        <div class="cart-header">🛒 Keranjang <span class="cart-badge">${totalQty}</span></div>
+        <div class="cart-items">${rows}</div>
+        ${diskonBadge}
+        <div class="cart-footer">
+            <span>Total</span>
+            <strong>Rp ${finalHarga.toLocaleString("id-ID")}</strong>
+        </div>`;
+
+    updateCartBadge(totalQty);
+}
+
+function emptyCartHTML() {
+    return `<div class="cart-empty">🛒 Keranjang masih kosong – tambahkan menu di atas!</div>`;
+}
+
+function updateCartBadge(count) {
+    // Show floating badge on the Pesan nav link if present
+    let badge = document.getElementById("cart-nav-badge");
+    if (!badge) {
+        const pesanLink = document.querySelector('nav a[href="#pesan"]');
+        if (pesanLink) {
+            badge = document.createElement("span");
+            badge.id = "cart-nav-badge";
+            badge.className = "cart-nav-badge";
+            pesanLink.appendChild(badge);
+        }
+    }
+    if (badge) {
+        badge.textContent = count;
+        badge.style.display = count > 0 ? "inline-flex" : "none";
+    }
+}
+
+// Initial empty cart render
+renderCart();
 
 /* =============================================
    PRICING LOGIC
 ============================================= */
-function hitungTotal(harga, jumlah) {
-    let total = harga * jumlah;
-    if      (jumlah >= 10) total *= 0.80;
-    else if (jumlah >= 5)  total *= 0.90;
-    return total;
+function hitungDiskon(totalQty) {
+    if (totalQty >= 10) return 0.80;
+    if (totalQty >= 5)  return 0.90;
+    return 1;
 }
 
 // Console stats
@@ -54,7 +210,7 @@ console.log("Total harga satu dari tiap menu:", totalHargaMenu);
 console.log("Menu murah:", murah);
 
 /* =============================================
-   ORDER FORM
+   ORDER FORM  (checkout)
 ============================================= */
 document.getElementById("form-pesan").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -66,10 +222,8 @@ document.getElementById("form-pesan").addEventListener("submit", function (e) {
         return;
     }
 
-    const nama   = document.getElementById("nama").value.trim();
-    const m      = menu[Number(pilih.value)];
-    const jumlah = Number(document.getElementById("jumlah").value);
-    const catatan= document.getElementById("catatan").value.trim();
+    const nama    = document.getElementById("nama").value.trim();
+    const catatan = document.getElementById("catatan").value.trim();
 
     if (!nama) {
         hasil.textContent = "⚠️ Harap isi nama pemesan.";
@@ -77,20 +231,44 @@ document.getElementById("form-pesan").addEventListener("submit", function (e) {
         return;
     }
 
-    if (!Number.isInteger(jumlah) || jumlah < 1 || jumlah > 50) {
-        hasil.textContent = "⚠️ Jumlah pesanan harus antara 1 sampai 50.";
+    const items = Object.entries(cart);
+    if (items.length === 0) {
+        hasil.textContent = "⚠️ Keranjang masih kosong. Tambahkan menu terlebih dahulu.";
         hasil.className   = "error";
         return;
     }
 
-    const total   = hitungTotal(m.harga, jumlah);
-    const diskon  = jumlah >= 10 ? " (diskon 20%)" : jumlah >= 5 ? " (diskon 10%)" : "";
-    const catatanTeks = catatan ? `\nCatatan: ${catatan}` : "";
+    const totalQty   = cartTotalItems();
+    const totalHarga = cartTotal();
+    const multiplier = hitungDiskon(totalQty);
+    const finalHarga = totalHarga * multiplier;
+    const diskonPct  = Math.round((1 - multiplier) * 100);
 
-    hasil.innerHTML = `✅ Pesanan berhasil!<br>
-        👤 ${nama} memesan <strong>${jumlah}× ${m.nama}</strong>${diskon}<br>
-        💰 Total: <strong>Rp ${total.toLocaleString("id-ID")}</strong>${catatan ? `<br>📝 ${catatan}` : ""}`;
+    const itemLines = items
+        .map(([i, qty]) => `<li>${qty}× ${menu[i].nama} — Rp ${(menu[i].harga * qty).toLocaleString("id-ID")}</li>`)
+        .join("");
+
+    const diskonInfo = diskonPct > 0
+        ? `<br>🎉 Diskon <strong>${diskonPct}%</strong> diterapkan!`
+        : "";
+
+    hasil.innerHTML = `
+        ✅ Pesanan berhasil!<br>
+        👤 <strong>${nama}</strong><br>
+        <ul style="margin:8px 0 8px 16px;">${itemLines}</ul>
+        ${diskonInfo}
+        💰 Total: <strong>Rp ${finalHarga.toLocaleString("id-ID")}</strong>
+        ${catatan ? `<br>📝 ${catatan}` : ""}`;
     hasil.className = "success";
+
+    // Reset cart after successful order
+    Object.keys(cart).forEach(k => delete cart[k]);
+    menu.forEach((_, i) => {
+        const numEl = document.getElementById(`qty-num-${i}`);
+        if (numEl) numEl.textContent = "0";
+        document.getElementById(`kartu-${i}`)?.classList.remove("in-cart");
+    });
+    renderCart();
 });
 
 /* =============================================
@@ -261,39 +439,6 @@ async function sendMessage() {
         chatSend.disabled  = false;
         chatInput.focus();
     }
-}
-
-/* =============================================
-   MOBILE NAVBAR TOGGLE
-============================================= */
-const navToggle = document.getElementById("navToggle");
-const mainNav   = document.getElementById("mainNav");
-
-if (navToggle && mainNav) {
-    navToggle.addEventListener("click", () => {
-        const isOpen = mainNav.classList.toggle("open");
-        navToggle.setAttribute("aria-expanded", String(isOpen));
-        navToggle.innerHTML = isOpen ? "&times;" : "&#9776;";
-    });
-
-    // Tutup menu mobile saat salah satu link diklik
-    mainNav.querySelectorAll("a").forEach((link) => {
-        link.addEventListener("click", () => {
-            mainNav.classList.remove("open");
-            navToggle.setAttribute("aria-expanded", "false");
-            navToggle.innerHTML = "&#9776;";
-        });
-    });
-
-    // Tutup menu mobile saat klik di luar header
-    document.addEventListener("click", (e) => {
-        const header = document.getElementById("top");
-        if (header && !header.contains(e.target) && mainNav.classList.contains("open")) {
-            mainNav.classList.remove("open");
-            navToggle.setAttribute("aria-expanded", "false");
-            navToggle.innerHTML = "&#9776;";
-        }
-    });
 }
 
 /* =============================================
